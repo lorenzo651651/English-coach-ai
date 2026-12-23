@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI 英语口语教练</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="bg-decor" aria-hidden="true">
+    <span class="decor d1">🎓</span>
+    <span class="decor d2">📚</span>
+    <span class="decor d3">✏️</span>
+    <span class="decor d4">💬</span>
+    <span class="decor d5">🎵</span>
+    <span class="decor d6">⭐</span>
+    <span class="decor d7">🌈</span>
+    <span class="decor d8">🎧</span>
+    <span class="decor d9">🍎</span>
+    <span class="decor d10">✨</span>
+  </div>
+
+  <audio id="bg-music" src="music.mp3" loop preload="auto"></audio>
+  <div id="music-ctrl" class="music-ctrl">
+    <button id="music-btn" class="music-fab" type="button" title="静音 / 播放">🔊</button>
+    <input id="volume-slider" class="volume-slider" type="range" min="0" max="100" value="50" title="音量（左低右高）" />
+  </div>
+  <div id="mic-toast" class="mic-toast" hidden>🎤 正在听，请说英语…</div>
+  <div id="mic-hint" class="mic-hint" hidden>🎤 点击我发音朗读</div>
+
+  <!-- 进入页（登录） -->
+  <div id="login-overlay" class="login-overlay">
+    <div class="login-decor" aria-hidden="true">
+      <span class="decor ld1">🎓</span>
+      <span class="decor ld2">💬</span>
+      <span class="decor ld3">⭐</span>
+      <span class="decor ld4">📚</span>
+      <span class="decor ld5">🎵</span>
+    </div>
+    <div class="login-card">
+      <div class="login-logo">🎙️</div>
+      <h1>AI 英语口语教练</h1>
+      <p class="login-sub">情境对话 · 即时纠错 · 多种题型</p>
+
+      <label class="login-label" for="login-name">你的名字 / 昵称 <span class="req">*</span></label>
+      <input id="login-name" type="text" placeholder="例如：小明" autocomplete="off" />
+
+      <label class="login-label" for="login-level">你的年级 / 水平 <span class="req">*</span></label>
+      <select id="login-level" class="login-select">
+        <option value="" disabled selected>请选择…</option>
+        <optgroup label="小学">
+          <option>小学一年级</option><option>小学二年级</option><option>小学三年级</option>
+          <option>小学四年级</option><option>小学五年级</option><option>小学六年级</option>
+        </optgroup>
+        <optgroup label="初中">
+          <option>初中一年级</option><option>初中二年级</option><option>初中三年级</option>
+        </optgroup>
+        <optgroup label="高中">
+          <option>高中一年级</option><option>高中二年级</option><option>高中三年级</option>
+        </optgroup>
+        <optgroup label="大学">
+          <option>大学一年级</option><option>大学二年级</option><option>大学三年级</option><option>大学四年级</option>
+        </optgroup>
+        <optgroup label="成人自评（1 最差 → 5 最好）">
+          <option>成人水平1</option><option>成人水平2</option><option>成人水平3</option><option>成人水平4</option><option>成人水平5</option>
+        </optgroup>
+      </select>
+
+      <label class="login-label" for="login-key">Claude API key（可留空）</label>
+      <input id="login-key" type="password" placeholder="可留空——使用作者已配置的 key，也可填自己的" autocomplete="off" />
+      <p class="login-hint">留空则使用作者已配置的默认 key；填自己的 key 则优先用你的。key 只在本机使用、不存储到浏览器。</p>
+
+      <details class="login-advanced">
+        <summary>🔊 发音评测（可选，不填也能用）</summary>
+        <label class="login-label" for="login-azure-key">Azure Speech key</label>
+        <input id="login-azure-key" type="password" placeholder="粘贴 Azure 语音 key（可选）" autocomplete="off" />
+        <label class="login-label" for="login-azure-region">Azure 区域（region）</label>
+        <input id="login-azure-region" type="text" placeholder="例如 eastasia" autocomplete="off" />
+        <p class="login-hint">可留空——不填也能做发音评测：系统会把你的朗读识别成文字，让 AI 对照原文给「准确度 / 完整度」评分和纠错；填了 Azure key 则升级为更精确的「逐音素」打分。</p>
+      </details>
+
+      <button id="login-btn" class="primary-btn login-btn">进入练习</button>
+      <p class="login-privacy">🔒 隐私说明：你的名字和学习记录只保存在你自己的浏览器里，不会上传；API key 只在本机使用，不存储到浏览器。</p>
+    </div>
+
+    <div class="login-characters" aria-hidden="true">
+      <div class="char c1"><span class="emoji"><svg viewBox="0 0 80 80"><circle cx="40" cy="44" r="32" fill="#ffdcb8"/><path d="M8 42 a32 32 0 0 1 64 0 z" fill="#333333"/><circle cx="30" cy="46" r="3.2" fill="#333"/><circle cx="50" cy="46" r="3.2" fill="#333"/><path d="M31 56 q9 8 18 0" stroke="#b45309" stroke-width="2.5" fill="none" stroke-linecap="round"/><circle cx="23" cy="52" r="4" fill="#fca5a5" opacity="0.45"/><circle cx="57" cy="52" r="4" fill="#fca5a5" opacity="0.45"/></svg></span><span class="char-name">Mike</span></div>
+      <div class="char c2"><span class="emoji"><svg viewBox="0 0 80 80"><circle cx="40" cy="44" r="32" fill="#ffe0c8"/><circle cx="9" cy="30" r="9" fill="#333"/><circle cx="71" cy="30" r="9" fill="#333"/><path d="M8 42 a32 32 0 0 1 64 0 z" fill="#333"/><circle cx="30" cy="46" r="3.2" fill="#333"/><circle cx="50" cy="46" r="3.2" fill="#333"/><path d="M32 56 q8 7 16 0" stroke="#b45309" stroke-width="2.5" fill="none" stroke-linecap="round"/><circle cx="23" cy="52" r="4" fill="#fca5a5" opacity="0.45"/><circle cx="57" cy="52" r="4" fill="#fca5a5" opacity="0.45"/></svg></span><span class="char-name">Chen Jie</span><span class="bubble">Hi!</span></div>
+      <div class="char c3"><span class="emoji"><svg viewBox="0 0 80 80"><circle cx="40" cy="44" r="32" fill="#ffe0c8"/><path d="M8 42 a32 32 0 0 1 64 0 z" fill="#7c4a1e"/><circle cx="30" cy="46" r="3.2" fill="#333"/><circle cx="50" cy="46" r="3.2" fill="#333"/><path d="M31 56 q9 8 18 0" stroke="#b45309" stroke-width="2.5" fill="none" stroke-linecap="round"/><circle cx="23" cy="52" r="4" fill="#fca5a5" opacity="0.45"/><circle cx="57" cy="52" r="4" fill="#fca5a5" opacity="0.45"/></svg></span><span class="char-name">Zhang Peng</span></div>
+      <div class="char c4"><span class="emoji"><svg viewBox="0 0 80 80"><circle cx="40" cy="44" r="32" fill="#ffe0c8"/><circle cx="9" cy="30" r="9" fill="#f59e0b"/><circle cx="71" cy="30" r="9" fill="#f59e0b"/><path d="M8 42 a32 32 0 0 1 64 0 z" fill="#f59e0b"/><circle cx="30" cy="46" r="3.2" fill="#333"/><circle cx="50" cy="46" r="3.2" fill="#333"/><path d="M32 56 q8 7 16 0" stroke="#b45309" stroke-width="2.5" fill="none" stroke-linecap="round"/><circle cx="23" cy="52" r="4" fill="#fca5a5" opacity="0.45"/><circle cx="57" cy="52" r="4" fill="#fca5a5" opacity="0.45"/></svg></span><span class="char-name">Sarah</span><span class="bubble">Hello!</span></div>
+      <div class="char c5"><span class="emoji"><svg viewBox="0 0 80 80"><circle cx="40" cy="44" r="32" fill="#ffe0c8"/><path d="M8 42 a32 32 0 0 1 64 0 z" fill="#8b5a2b"/><circle cx="30" cy="46" r="3.2" fill="#333"/><circle cx="50" cy="46" r="3.2" fill="#333"/><circle cx="30" cy="46" r="7" fill="none" stroke="#1f2937" stroke-width="2"/><circle cx="50" cy="46" r="7" fill="none" stroke="#1f2937" stroke-width="2"/><line x1="37" y1="46" x2="43" y2="46" stroke="#1f2937" stroke-width="2"/><path d="M32 56 q8 7 16 0" stroke="#b45309" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg></span><span class="char-name">Miss White</span></div>
+    </div>
+  </div>
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo">🎙️</span>
+      <div>
+        <h1>AI 英语口语教练</h1>
+        <p class="sub">情境对话 · 即时纠错 · 点击翻译 · 多种题型</p>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <button id="home-btn" class="home-btn" type="button">🏠 返回首页</button>
+      <span class="badge">接 Claude 真实模型</span>
+    </div>
+  </header>
+
+  <nav class="tabs">
+    <button class="tab active" data-tab="chat">💬 对话练习</button>
+    <button class="tab" data-tab="mcq">🅰️ 选择题</button>
+    <button class="tab" data-tab="fill">✍️ 填空题</button>
+    <button class="tab" data-tab="match">🔗 连线题</button>
+    <button class="tab" data-tab="test">📝 能力测试</button>
+    <button class="tab" data-tab="exam">🎧 听说模拟</button>
+    <button class="tab" data-tab="pron">🗣️ 发音评测</button>
+    <button class="tab" data-tab="targeted">🎯 专项突破</button>
+    <button class="tab" data-tab="report">📊 学习报告</button>
+  </nav>
+
+  <main>
+    <!-- 场景选择（对话/选择/填空 共用） -->
+    <div id="scenario-wrap" class="scenario-bar">
+      <p class="scenario-label">选择练习场景：</p>
+      <div id="scenario-list" class="scenario-list"></div>
+    </div>
+
+    <!-- 对话练习 -->
+    <section id="panel-chat" class="panel">
+      <div class="layout">
+        <div class="chat-card">
+          <div id="chat" class="chat" aria-live="polite"></div>
+          <form id="input-form" class="input-bar">
+            <button id="mic-btn" type="button" title="语音输入（点击后说英语）" disabled>🎤</button>
+            <button id="hint-btn" type="button" title="让 AI 给提示并让你造句">💡 提示</button>
+            <input id="user-input" type="text" placeholder="用英语回答…（回车发送）" autocomplete="off" disabled />
+            <button id="send-btn" type="submit" disabled>发送</button>
+          </form>
+          <p class="hint">
+            💡 点击任意单词查看中文翻译 ·
+            <button id="tts-toggle" class="tts-toggle" type="button">🔊 自动朗读：开</button> ·
+            声音 <select id="voice-select" class="voice-select"></select>
+          </p>
+        </div>
+        <aside class="feedback-card">
+          <h2>本轮反馈</h2>
+          <div id="feedback" class="feedback">
+            <p class="empty">完成一轮对话后，这里会显示评分与纠错建议。</p>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- 选择题 -->
+    <section id="panel-mcq" class="panel" hidden>
+      <div class="quiz-card">
+        <button id="fav-btn-mcq" class="star-btn" title="收藏到重点本">☆</button>
+        <div id="mcq-question" class="quiz-body">
+          <p class="empty">请先在上方选一个场景，题目会自动生成。</p>
+        </div>
+        <div class="quiz-actions">
+          <span id="mcq-score" class="quiz-score">答对 0 / 0</span>
+          <button id="mcq-new-btn" class="primary-btn">🎲 换一题</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 填空题 -->
+    <section id="panel-fill" class="panel" hidden>
+      <div class="quiz-card">
+        <button id="fav-btn-fill" class="star-btn" title="收藏到重点本">☆</button>
+        <div id="fill-question" class="quiz-body">
+          <p class="empty">请先在上方选一个场景，题目会自动生成。</p>
+        </div>
+        <div class="quiz-actions">
+          <span id="fill-score" class="quiz-score">答对 0 / 0</span>
+          <button id="fill-new-btn" class="primary-btn">🎲 换一题</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 连线题 -->
+    <section id="panel-match" class="panel" hidden>
+      <div class="quiz-card">
+        <button id="fav-btn-match" class="star-btn" title="收藏到重点本">☆</button>
+        <div id="match-body" class="quiz-body">
+          <p class="quiz-question">连线题：点左边，再点右边，把它们配成一对</p>
+          <div class="match-types">
+            <button class="match-type active" data-type="word_cn">单词-中文</button>
+            <button class="match-type" data-type="synonym">近义词</button>
+            <button class="match-type" data-type="antonym">反义词</button>
+            <button class="match-type" data-type="dialog">对话问答</button>
+          </div>
+          <div id="match-area"></div>
+          <div class="quiz-actions">
+            <span id="match-score" class="quiz-score">已配对 0 / 0</span>
+            <button id="match-new" class="primary-btn">🎲 换一题</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 能力测试 -->
+    <section id="panel-test" class="panel" hidden>
+      <div class="quiz-card">
+        <div id="test-body" class="quiz-body"></div>
+      </div>
+    </section>
+
+    <!-- 听说模拟 -->
+    <section id="panel-exam" class="panel" hidden>
+      <div class="quiz-card">
+        <div id="exam-body" class="quiz-body"></div>
+      </div>
+    </section>
+
+    <!-- 专项突破 -->
+    <section id="panel-targeted" class="panel" hidden>
+      <div class="quiz-card">
+        <div id="targeted-body" class="quiz-body"></div>
+      </div>
+    </section>
+
+    <!-- 发音评测 -->
+    <section id="panel-pron" class="panel" hidden>
+      <div class="quiz-card">
+        <div id="pron-body" class="quiz-body">
+          <p class="quiz-question">跟读下面的句子，练发音</p>
+          <p id="pron-level" class="muted"></p>
+          <p id="pron-sentence" class="pron-sentence"></p>
+          <div class="pron-actions">
+            <button id="pron-record" class="primary-btn">🎙️ 开始跟读</button>
+            <button id="pron-next" class="ghost-btn">换一句</button>
+          </div>
+          <div id="pron-result" class="pron-result"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 学习报告 -->
+    <section id="panel-report" class="panel" hidden>
+      <div class="report-head">
+        <h2>我的学习报告</h2>
+        <div>
+          <button id="export-btn" class="ghost-btn">导出数据</button>
+          <button id="clear-btn" class="ghost-btn">清空记录</button>
+        </div>
+      </div>
+      <div id="report-stats" class="report-stats"></div>
+      <div id="report-books" class="report-block"></div>
+      <div id="report-profile" class="report-block"></div>
+      <div id="report-advice" class="report-block"></div>
+      <div id="report-trend" class="report-block"></div>
+      <div id="report-tests" class="report-block"></div>
+      <div id="report-errors" class="report-block"></div>
+      <div id="report-history" class="report-block"></div>
+    </section>
+  </main>
+
+  <!-- 点击翻译的气泡 -->
+  <div id="dict-tip" class="dict-tip" hidden></div>
+
+  <div id="modal-overlay" class="modal-overlay" hidden>
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="modal-title"></h3>
+        <button id="modal-close" class="modal-close" type="button">✕</button>
+      </div>
+      <div id="modal-body" class="modal-body"></div>
+    </div>
+  </div>
+
+  <script src="dictionary.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
